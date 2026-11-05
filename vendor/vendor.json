@@ -1,0 +1,68 @@
+{
+ "comment": "Vendored npm-Pakete (ADR 0031): Tarballs aus registry.npmjs.org, Prüfsumme wie im npm-Lockfile (SRI sha512). Aktualisieren: tools/vendor-update.sh",
+ "packages": [
+  {
+   "name": "ajv",
+   "version": "8.20.0",
+   "license": "MIT",
+   "file": "npm/ajv-8.20.0.tgz",
+   "source": "https://registry.npmjs.org/ajv/-/ajv-8.20.0.tgz",
+   "integrity": "sha512-Thbli+OlOj+iMPYFBVBfJ3OmCAnaSyNn4M1vz9T6Gka5Jt9ba/HIR56joy65tY6kx/FCF5VXNB819Y7/GUrBGA==",
+   "use": "Prüfer vorkompilieren (Bau) und Laufzeit der Prüfer (Seite)"
+  },
+  {
+   "name": "ajv-formats",
+   "version": "3.0.1",
+   "license": "MIT",
+   "file": "npm/ajv-formats-3.0.1.tgz",
+   "source": "https://registry.npmjs.org/ajv-formats/-/ajv-formats-3.0.1.tgz",
+   "integrity": "sha512-8iUql50EUR+uUcdRQ3HDqa6EVyo3docL8g5WJ3FNcWmu62IbkGUue/pEyLBW8VGKKucTPgqeks4fIU1DA4yowQ==",
+   "use": "Formate (uri) für die Prüfer (Bau und Seite)"
+  },
+  {
+   "name": "yaml",
+   "version": "2.9.1",
+   "license": "ISC",
+   "file": "npm/yaml-2.9.1.tgz",
+   "source": "https://registry.npmjs.org/yaml/-/yaml-2.9.1.tgz",
+   "integrity": "sha512-3NxN8+78OdzbT7C/WjGsyfPAtJaN3FNDsWxv7Y7mcDsT/oOmgW8BpyQQFFBnvZE3j9Y2Sdz1ULFLezL7Eb2yFw==",
+   "use": "YAML lesen und schreiben (Seite)"
+  },
+  {
+   "name": "fast-deep-equal",
+   "version": "3.1.3",
+   "license": "MIT",
+   "file": "npm/fast-deep-equal-3.1.3.tgz",
+   "source": "https://registry.npmjs.org/fast-deep-equal/-/fast-deep-equal-3.1.3.tgz",
+   "integrity": "sha512-f3qQ9oQy9j2AhBe/H9VC91wLmKBCCU/gDOnKNAYG5hswO7BLKj09Hc5HYNz9cGI++xlpDCIgDaitVs03ATR84Q==",
+   "use": "Abhängigkeit von ajv (Seite: const/enum/uniqueItems)"
+  },
+  {
+   "name": "fast-uri",
+   "version": "3.1.9",
+   "license": "BSD-3-Clause",
+   "file": "npm/fast-uri-3.1.9.tgz",
+   "source": "https://registry.npmjs.org/fast-uri/-/fast-uri-3.1.9.tgz",
+   "integrity": "sha512-hS/0Wt3Ya043oKXs0sIxrMpKQITXhMLIrVAKKXi4gozGC9v7YRWVnXIZzjNPTO02M9BdxLCWqK1yRXgNziVyJQ==",
+   "use": "Abhängigkeit von ajv (Seite: Format uri)"
+  },
+  {
+   "name": "json-schema-traverse",
+   "version": "1.0.0",
+   "license": "MIT",
+   "file": "npm/json-schema-traverse-1.0.0.tgz",
+   "source": "https://registry.npmjs.org/json-schema-traverse/-/json-schema-traverse-1.0.0.tgz",
+   "integrity": "sha512-NM8/P9n3XjXhIZn1lLhkFaACTOURQXjWhV4BA/RnOv8xvgqtqpAX9IO4mRQxSx1Rlo4tqzeqb0sOlruaOy3dug==",
+   "use": "Abhängigkeit von ajv (nur Bau)"
+  },
+  {
+   "name": "require-from-string",
+   "version": "2.0.2",
+   "license": "MIT",
+   "file": "npm/require-from-string-2.0.2.tgz",
+   "source": "https://registry.npmjs.org/require-from-string/-/require-from-string-2.0.2.tgz",
+   "integrity": "sha512-Xf0nWe6RseziFMu+Ap9biiUbmplq6S9/p+7w7YXP/JBHhrUDDUhwa+vANyubuqfZWTveU//DYVGsDG7RKL/vEw==",
+   "use": "Abhängigkeit von ajv (nur Bau)"
+  }
+ ]
+}

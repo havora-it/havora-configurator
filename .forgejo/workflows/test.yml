@@ -1,0 +1,41 @@
+# Bau, Lint, Testvektoren und Browser-Test (tests/ci.sh) bei jedem Push und
+# Pull Request im nackten Container debian-13. Auf main zusätzlich das
+# Release-Asset havora-configurator-<version>.tar.gz (einmal je Version,
+# legt den Tag v<version> an; daraus baut freehold-images das Image).
+name: Tests
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: debian-13
+    steps:
+      - uses: https://code.bashclub.org/bashclub/ci-tools/setup-distro@v1
+      - uses: actions/checkout@v4
+      - name: Bau, Lint, Testvektoren, Browser-Test
+        run: sh tests/ci.sh
+      - name: Ergebnis (Seite, Bildschirmfotos, Vektoren)
+        if: always()
+        uses: actions/upload-artifact@v3
+        with:
+          name: configurator
+          path: out/
+      # Neue Version ohne Versionssprung? Nur Hinweis im PR
+      - name: Versionssprung (Hinweis)
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch -q --depth 1 origin "${{ github.base_ref }}"
+          if git diff --quiet FETCH_HEAD -- src vendor bundles.json deploy Containerfile; then exit 0; fi
+          if git diff --quiet FETCH_HEAD -- VERSION; then
+            echo "::warning::Seite geändert, VERSION nicht erhöht (Release-Asset entsteht nur je neuer Version)"
+          fi
+      - name: Release-Asset
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          DEBIAN_FRONTEND=noninteractive apt-get install -qq -y --no-install-recommends jq curl >/dev/null
+          rm -rf dist && cp -a out/dist dist
+          sh tools/release.sh

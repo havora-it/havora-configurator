@@ -1,0 +1,35 @@
+# Quadlet-Vorlage: ~/.config/containers/systemd/havora-configurator.container
+# (rootless) bzw. /etc/containers/systemd/ (rootful). Ports 80/443 rootless
+# per nftables-Redirect auf 8080/8443 (README), rootful direkt.
+[Unit]
+Description=Havora Configurator (statische Seite, Caddy mit Let's Encrypt)
+Wants=network-online.target
+After=network-online.target
+
+[Container]
+Image=registry.havora-it.de/havora-configurator/web:0.1
+AutoUpdate=registry
+Environment=CONFIGURATOR_DOMAIN=config.example.org
+Environment=ACME_EMAIL=it@example.org
+PublishPort=8080:8080
+PublishPort=8443:8443
+Volume=havora-configurator-data:/data
+Tmpfs=/config
+ReadOnly=true
+NoNewPrivileges=true
+DropCapability=ALL
+HealthCmd=bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080'
+HealthInterval=30s
+HealthRetries=3
+HealthStartPeriod=20s
+HealthOnFailure=kill
+Notify=healthy
+
+[Service]
+Restart=on-failure
+RestartSec=10s
+MemoryHigh=96M
+MemoryMax=128M
+
+[Install]
+WantedBy=default.target

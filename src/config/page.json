@@ -1,0 +1,31 @@
+{
+ "comment": "Führung der Seite (ADR 0031): Vorlagen, Schritte und welche Felder vorn stehen. Abschnitte, die hier fehlen, erscheinen unter 'Weitere Einstellungen'; neue Module funktionieren damit ohne Änderung der Seite.",
+ "templates": [
+  {
+   "id": "havora-minimal",
+   "modules": ["host", "identity", "proxy", "pki", "vault", "antivirus", "crowdsec"],
+   "preselect": []
+  },
+  {
+   "id": "havora-base",
+   "modules": ["host", "identity", "proxy", "pki", "vault", "antivirus", "crowdsec"],
+   "preselect": ["mail", "chat", "cloud"]
+  }
+ ],
+ "choosable": ["mail", "chat", "cloud", "dms", "files"],
+ "implies": {"chat": ["db", "turn"]},
+ "steps": [
+  {"id": "start"},
+  {"id": "modules"},
+  {"id": "customer", "sections": ["customer", "operator"]},
+  {"id": "domain", "sections": ["domain", "certificates", "dns"]},
+  {"id": "server", "sections": ["server", "storage"]},
+  {"id": "access", "sections": ["access", "users"]},
+  {"id": "services", "sections": "@modules"},
+  {"id": "more", "sections": "@rest"},
+  {"id": "finish"}
+ ],
+ "hidden": ["schema_version", "modules"],
+ "promote": ["storage/layout", "storage/device_count", "storage/devices", "domain/mode", "server/ipv4", "server/ipv6",
+  "access/internal_networks", "users/*/email", "users/*/admin", "dns/mode", "dns/provider", "dns/credentials"]
+}
