@@ -208,7 +208,8 @@ async function main() {
     browser.kill();
     await exited;
     server.close();
-    fs.rmSync(profile, {recursive: true, force: true});
+    // Hilfsprozesse von Chromium schreiben nach dem Ende noch ins Profil
+    fs.rmSync(profile, {recursive: true, force: true, maxRetries: 10, retryDelay: 200});
   }
   console.log(`Ergebnis Browser-Test: ${failed ? 'FEHLER' : 'OK'} (Bildschirmfotos: build/shots/)`);
   process.exit(failed ? 1 : 0);
