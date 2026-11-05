@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Dieselbe Richtlinie wie im HTTP-Header (README); gilt auch bei file:// und
+       auf Servern ohne eigene Header. frame-ancestors geht nur als Header. -->
+  <meta http-equiv="Content-Security-Policy" content="@csp@">
+  <meta name="referrer" content="no-referrer">
+  <meta name="generator" content="Havora Configurator @version@">
+  <title>Havora Configurator</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <!-- @styles -->
+  <!-- @scripts -->
+</head>
+<body>
+  <a class="skip" href="#main" data-i18n="skip">Zum Inhalt springen</a>
+  <header class="top">
+    <div class="brand">
+      <img src="img/zeichen.svg" alt="" width="44" height="41">
+      <div>
+        <p class="name">Havora <span>Configurator</span></p>
+        <p class="tagline" data-i18n="tagline">Antwortdatei für die Einrichtung von Havora Workspace</p>
+      </div>
+    </div>
+    <div class="lang">
+      <label for="lang" data-i18n="lang">Sprache</label>
+      <select id="lang"></select>
+    </div>
+  </header>
+  <div class="layout">
+    <nav class="steps" aria-labelledby="steps-h">
+      <h2 id="steps-h" data-i18n="steps">Schritte</h2>
+      <ol id="steps"></ol>
+    </nav>
+    <main id="main" tabindex="-1">
+      <p class="privacy" data-i18n="privacy">Alles bleibt in diesem Browserfenster.</p>
+      <p id="loading" class="loading">Die Seite wird geladen … Bleibt diese Zeile stehen und die Datei ist lokal geöffnet (file://), bitte <a href="offline.html">offline.html</a> öffnen: Manche Browser laden lokal keine Skripte mit Prüfsumme (SRI).</p>
+      <noscript><p class="bad" data-i18n="noscript">Der Havora Configurator braucht JavaScript.</p></noscript>
+      <p id="step-count" class="step-count"></p>
+      <div id="step"></div>
+      <div class="nav-buttons">
+        <button id="back" type="button" class="secondary" data-i18n="back">Zurück</button>
+        <button id="next" type="button" data-i18n="next">Weiter</button>
+      </div>
+    </main>
+  </div>
+  <footer class="bottom">
+    <button id="licenses-open" type="button" class="linkish" data-i18n="footer_source">Quellcode und Lizenzen</button>
+    <span id="version"></span>
+  </footer>
+  <dialog id="licenses" aria-labelledby="licenses-h">
+    <h2 id="licenses-h" data-i18n="licenses_title">Quellcode und Lizenzen</h2>
+    <p data-i18n="licenses_intro">Havora Configurator ist freie Software.</p>
+    <ul id="licenses-list"></ul>
+    <p><a href="THIRD-PARTY.md">THIRD-PARTY.md</a></p>
+    <button id="licenses-close" type="button" data-i18n="close">Schließen</button>
+  </dialog>
+</body>
+</html>

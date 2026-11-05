@@ -7,7 +7,7 @@
 // check`): Ergebnis gültig/ungültig, gemeldete Fehlerpfade (mindestens die
 // erwarteten), bei allow_missing die als fehlend gemeldeten Pfade.
 //
-//   node tools/vectors.js --dist dist --vectors <havora-schema>/vectors
+//   node tools/vectors.js [--dist dist] [--vectors <havora-schema>/vectors]
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -31,7 +31,9 @@ function loadPage(dist) {
 
 function main() {
   const dist = path.resolve(arg('--dist', path.join(ROOT, 'dist')));
-  const dir = path.resolve(arg('--vectors'));
+  const conf = JSON.parse(fs.readFileSync(path.join(ROOT, 'bundles.json'), 'utf8'));
+  const dir = path.resolve(arg('--vectors',
+    path.join(ROOT, 'build', 'schema', `havora-schema-${conf.schema.version}`, 'vectors')));
   const manifest = JSON.parse(fs.readFileSync(path.join(dir, 'vectors.json'), 'utf8'));
   if (manifest.format !== 1) throw new Error(`vectors.json: Format ${manifest.format} unbekannt`);
   const page = loadPage(dist);

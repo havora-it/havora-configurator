@@ -6,7 +6,8 @@
 // Skripte nach dist/ schreiben und index.html mit Subresource Integrity
 // versehen.
 //
-//   node tools/build.js --schema <entpacktes havora-schema-<v>> [--out dist]
+//   node tools/build.js [--schema <entpacktes havora-schema-<v>>] [--out dist]
+// Ohne --schema: das Release-Asset aus vendor/schema/ (bundles.json).
 //
 // Braucht nur Node.js (Debian-Paket nodejs) und tar; kein npm, kein Netz.
 const fs = require('fs');
@@ -14,6 +15,7 @@ const path = require('path');
 const crypto = require('crypto');
 const {execFileSync} = require('child_process');
 const {Bundler, RUNTIME} = require('./cjs.js');
+const {META_CSP} = require('./headers.js');
 
 const ROOT = path.resolve(__dirname, '..');
 
@@ -53,6 +55,18 @@ function extractVendor(target) {
     execFileSync('tar', ['-xzf', file, '-C', dir, '--strip-components=1', '--no-same-owner']);
   }
   return manifest;
+}
+
+// Release-Asset von havora-schema aus vendor/schema/ prüfen und entpacken
+function extractSchema(schema) {
+  const file = path.join(ROOT, 'vendor', schema.file.replace('{version}', schema.version));
+  const actual = crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+  if (actual !== schema.sha256) throw new Error(`${file}: Prüfsumme ${actual} statt ${schema.sha256} (bundles.json)`);
+  const target = path.join(ROOT, 'build', 'schema');
+  fs.rmSync(target, {recursive: true, force: true});
+  fs.mkdirSync(target, {recursive: true});
+  execFileSync('tar', ['-xzf', file, '-C', target, '--no-same-owner']);
+  return path.join(target, `havora-schema-${schema.version}`);
 }
 
 // Bündel aus dem entpackten havora-schema: Kanal bundles (Release) und
@@ -158,7 +172,7 @@ function copyDir(src, dest) {
 
 function main() {
   const conf = readJson(path.join(ROOT, 'bundles.json'));
-  const schemaDir = path.resolve(arg('--schema', path.join(ROOT, 'build', 'schema', `havora-schema-${conf.schema.version}`)));
+  const schemaDir = arg('--schema') ? path.resolve(arg('--schema')) : extractSchema(conf.schema);
   const out = path.resolve(arg('--out', path.join(ROOT, 'dist')));
   const version = fs.readFileSync(path.join(ROOT, 'VERSION'), 'utf8').trim();
   const nodeModules = path.join(ROOT, 'build', 'node_modules');
@@ -252,7 +266,8 @@ function main() {
   const tags = scripts.map((s) => `  <script src="${s.rel}" integrity="${sri(s.content)}" defer></script>`).join('\n');
   html = html.replace('<!-- @scripts -->', tags.trimStart())
     .replace('<!-- @styles -->', `<link rel="stylesheet" href="css/app.css" integrity="${sri(css)}">`)
-    .replace(/@version@/g, version);
+    .replace(/@version@/g, version)
+    .replace('@csp@', META_CSP);
   write(path.join(out, 'index.html'), html);
   // Chromium blockiert SRI bei file:// (keine CORS-Anfrage möglich): für das
   // lokale Öffnen dieselbe Seite ohne integrity-Attribute (gleiche CSP)

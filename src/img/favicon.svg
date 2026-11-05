@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120.0 120.0" width="120.0" height="120.0">
+  <title>Havora Workspace</title>
+  <defs><linearGradient id="f-bg" gradientUnits="userSpaceOnUse" x1="38" y1="-50" x2="82" y2="170"><stop offset="0" stop-color="#0B1A2E"/><stop offset="0.55" stop-color="#1E3A5F"/><stop offset="1" stop-color="#8A4E3A"/></linearGradient></defs>
+  <rect width="120" height="120" rx="26" fill="url(#f-bg)"/>
+  <g transform="translate(6.00 3.30) scale(0.9)"><path fill="#F6C177" d="M46 34 14 24V44Z"/><path fill="#F6C177" d="M74 34 106 24V44Z"/><path fill="#EEF2F5" d="M48 28 60 15 72 28Z"/><path fill="#F6C177" d="M53 28H67Q69 28 69 30V39Q69 41 67 41H53Q51 41 51 39V30Q51 28 53 28Z"/><path fill="#EEF2F5" d="M74.59 75 78 98H42L45.41 75H74.59ZM50 44H70L72.67 62H47.33Z"/><path fill="#E07A4F" d="M45.41 75 47.33 62H72.67L74.59 75H45.41Z"/><path fill="#EEF2F5" d="M27.95 104.81Q37.5 95.9 47.05 104.81Q52.5 109.9 57.95 104.81Q67.5 95.9 77.05 104.81Q82.5 109.9 87.95 104.81Q88.86 103.96 90.1 104Q91.35 104.04 92.19 104.95Q93.04 105.86 93 107.1Q92.96 108.35 92.05 109.19Q82.5 118.1 72.95 109.19Q67.5 104.1 62.05 109.19Q52.5 118.1 42.95 109.19Q37.5 104.1 32.05 109.19Q31.14 110.04 29.9 110Q28.65 109.96 27.81 109.05Q26.96 108.14 27 106.9Q27.04 105.65 27.95 104.81Z"/></g>
+</svg>
