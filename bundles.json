@@ -1,0 +1,9 @@
+{
+ "comment": "Schema-Bündel für den Bau (ADR 0031): Release-Asset von freehold-schema mit Prüfsumme. Mit gebaut werden alle Minor-Stände der aktuellen und der vorigen Hauptversion (Kanäle bundles = Release, preview = Vorschau aus havora-testing).",
+ "schema": {
+  "version": "0.1.2",
+  "sha256": "216ed11efe4dc26137ecfac19b7610c4b8ee49b189ba37d0ebbf528157d2c1ac",
+  "url": "https://code.bashclub.org/freehold-office/freehold-schema/releases/download/v{version}/havora-schema-{version}.tar.gz"
+ },
+ "majors": 2
+}
