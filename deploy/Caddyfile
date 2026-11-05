@@ -10,6 +10,8 @@
 	http_port 8080
 	https_port 8443
 	admin off
+	# keine autosave.json unter /config (Root-Dateisystem schreibgeschützt)
+	persist_config off
 	email {$ACME_EMAIL}
 	# nur HTTP-01: kein TLS-ALPN über die Weiterleitung
 	cert_issuer acme {
