@@ -109,16 +109,40 @@
     return CONFIG.templates.filter(function (x) { return x.id === app.template; })[0] || CONFIG.templates[0];
   }
 
-  function choosable() {
-    var mods = app.bundle.modules;
-    var list = CONFIG.choosable.filter(function (n) { return mods[n]; });
-    Object.keys(mods).forEach(function (n) {
-      if (mods[n].tier !== 'base' && list.indexOf(n) < 0) list.push(n);
-    });
-    return list.filter(function (n) { return template().modules.indexOf(n) < 0; });
+  // Stufe (ADR 0045): stage aus dem Bündel (havora-core >= 0.138.0); ältere
+  // Bündel kennen nur tier base|optional, base gilt dann nach der Liste
+  // grundsystem als required, sonst als standard
+  function stageOf(name) {
+    var mod = app.bundle.modules[name];
+    if (mod.stage) return mod.stage;
+    if (mod.tier !== 'base') return 'optional';
+    return CONFIG.grundsystem.indexOf(name) >= 0 ? 'required' : 'standard';
   }
 
-  // Aktive Module: Vorlage, Auswahl, Abhängigkeiten
+  // Kennt das Bündel modules.disabled? Erst mit Stufen (stage); bei älteren
+  // stehen Standardmodule nicht in der Datei, die Auswahl wählt nur Abschnitte
+  function hasStages() {
+    var mods = app.bundle.modules;
+    return Object.keys(mods).some(function (n) { return !!mods[n].stage; });
+  }
+
+  // Grundsystem: immer dabei, nicht abwählbar
+  function fixedModules() {
+    return Object.keys(app.bundle.modules).filter(function (n) { return stageOf(n) === 'required'; })
+      .sort(function (a, b) { return CONFIG.grundsystem.indexOf(a) - CONFIG.grundsystem.indexOf(b); });
+  }
+
+  // Zur Wahl: Standardmodule (ohne Helfer, die nur als Abhängigkeit kommen) und optionale
+  function choosable() {
+    var mods = app.bundle.modules;
+    var list = CONFIG.choosable.filter(function (n) { return mods[n] && stageOf(n) !== 'required'; });
+    Object.keys(mods).forEach(function (n) {
+      if (stageOf(n) === 'optional' && list.indexOf(n) < 0) list.push(n);
+    });
+    return list;
+  }
+
+  // Aktive Module: Grundsystem, Auswahl, Abhängigkeiten
   function activeModules() {
     var mods = app.bundle.modules;
     var out = [];
@@ -128,9 +152,18 @@
       (mods[name].requires || []).forEach(add);
       (CONFIG.implies[name] || []).forEach(add);
     }
-    template().modules.forEach(add);
+    fixedModules().forEach(add);
     app.selected.forEach(add);
     return out;
+  }
+
+  // Abgewählte Standardmodule (modules.disabled); Helfer nie, sie kommen nur mit den Modulen, die sie brauchen
+  function disabledModules() {
+    if (!hasStages()) return [];
+    var active = activeModules();
+    return Object.keys(app.bundle.modules).filter(function (n) {
+      return stageOf(n) === 'standard' && active.indexOf(n) < 0 && CONFIG.helpers.indexOf(n) < 0;
+    }).sort();
   }
 
   function sectionsOf(modules) {
@@ -181,9 +214,11 @@
       var owner = owners[s];
       if (owner && owner !== 'core' && active.indexOf(owner) < 0) delete data[s];
     });
-    var optional = active.filter(function (m) { return app.bundle.modules[m].tier !== 'base'; });
-    if (optional.length) data.modules = {optional: optional};
-    else delete data.modules;
+    var optional = active.filter(function (m) { return stageOf(m) === 'optional'; });
+    var disabled = disabledModules();
+    delete data.modules;
+    if (optional.length || disabled.length) data.modules = {optional: optional};
+    if (disabled.length) data.modules.disabled = disabled;
     // Pflichtabschnitte ohne eigene Pflichtfelder (z. B. storage im Profil
     // prefill) als leerer Abschnitt: dann gelten die Standardwerte, und die
     // Einrichtung fragt den Rest
@@ -207,7 +242,8 @@
 
   function fileText() {
     var b = app.bundle;
-    var extra = activeModules().filter(function (m) { return template().modules.indexOf(m) < 0; });
+    var fixed = fixedModules();
+    var extra = activeModules().filter(function (m) { return fixed.indexOf(m) < 0; });
     var header = [
       'havora.yaml – erzeugt mit dem Havora Configurator ' + CONFIG.version,
       'Schema-Bündel ' + b.bundle + (b.preview ? ' (Vorschau)' : '') + ', ' + b.suite + ', Stand ' + b.built,
@@ -304,7 +340,7 @@
 
   function renderModules(box) {
     box.appendChild(heading(t('modules_title')));
-    var fixed = template().modules.filter(function (m) { return app.bundle.modules[m]; });
+    var fixed = fixedModules();
     box.appendChild(el('p', {text: t('modules_intro', {fixed: fixed.map(moduleName).join(', ')})}));
     var group = el('fieldset', {className: 'field modules'}, [el('legend', {className: 'label', text: t('modules_title')})]);
     choosable().forEach(function (name) {
@@ -325,11 +361,12 @@
       var text = [desc, deps.length ? t('modules_implied', {modules: deps.map(moduleName).join(', ')}) : '']
         .filter(Boolean).join(' – ');
       group.appendChild(el('div', {className: 'choice-card'}, [cb, el('label', {'for': id}, [
-        el('strong', {text: moduleName(name) + (mod.tier === 'base' ? '' : ' (' + name + ')')}),
+        el('strong', {text: moduleName(name) + ' (' + (stageOf(name) === 'optional' ? name + ', ' : '') +
+          t('stage_' + stageOf(name)) + ')'}),
         el('span', {id: id + '-d', text: text})])]));
     });
     box.appendChild(group);
-    box.appendChild(el('p', {className: 'help', text: t('modules_note')}));
+    box.appendChild(el('p', {className: 'help', text: t(hasStages() ? 'modules_note' : 'modules_note_legacy')}));
   }
 
   function renderSections(box, step) {
@@ -534,17 +571,22 @@
         .sort(function (a, b) { return (a.preview ? 1 : 0) - (b.preview ? 1 : 0); })[0];
       loadBundle(match ? match.key : app.bundle.key, function (bundle) {
         useBundle(bundle);
-        var optional = (data.modules && Array.isArray(data.modules.optional)) ? data.modules.optional : [];
+        var listed = function (key) {
+          return (data.modules && Array.isArray(data.modules[key])) ? data.modules[key] : [];
+        };
+        var optional = listed('optional'), disabled = listed('disabled');
         delete data.schema_version;
         delete data.modules;
         var present = Object.keys(data).map(function (s) { return bundle.owners[s]; });
-        var base = CONFIG.templates[1];
-        var useBase = base.preselect.some(function (m) { return present.indexOf(m) >= 0; });
-        app.template = useBase ? base.id : CONFIG.templates[0].id;
-        var all = Object.keys(bundle.modules);
-        app.selected = all.filter(function (m) {
-          return template().modules.indexOf(m) < 0 && (optional.indexOf(m) >= 0 || present.indexOf(m) >= 0);
+        // Mit Stufen: Standardmodule gewählt, außer in modules.disabled; sonst wie bisher nach den Abschnitten
+        var stages = hasStages();
+        app.selected = choosable().filter(function (m) {
+          if (stageOf(m) === 'optional') return optional.indexOf(m) >= 0 || present.indexOf(m) >= 0;
+          return stages ? disabled.indexOf(m) < 0 : present.indexOf(m) >= 0;
         });
+        var standard = CONFIG.templates[1];
+        var useStandard = standard.preselect.some(function (m) { return app.selected.indexOf(m) >= 0; });
+        app.template = useStandard ? standard.id : CONFIG.templates[0].id;
         app.state = data;
         app.dirty = true;
         app.notice = t('opened', {name: file.name, bundle: bundle.bundle}) +

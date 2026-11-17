@@ -1,18 +1,18 @@
 {
- "comment": "Führung der Seite (ADR 0031): Vorlagen, Schritte und welche Felder vorn stehen. Abschnitte, die hier fehlen, erscheinen unter 'Weitere Einstellungen'; neue Module funktionieren damit ohne Änderung der Seite.",
+ "comment": "Führung der Seite (ADR 0031): Vorlagen (Stufen nach ADR 0045: grundsystem = Module mit stage required, Helfer kommen nur als Abhängigkeit), Schritte und welche Felder vorn stehen. Abschnitte, die hier fehlen, erscheinen unter 'Weitere Einstellungen'; neue Module funktionieren damit ohne Änderung der Seite.",
  "templates": [
   {
-   "id": "havora-minimal",
-   "modules": ["host", "identity", "proxy", "pki", "vault", "antivirus", "crowdsec"],
+   "id": "grundsystem",
    "preselect": []
   },
   {
-   "id": "havora-base",
-   "modules": ["host", "identity", "proxy", "pki", "vault", "antivirus", "crowdsec"],
-   "preselect": ["mail", "chat", "cloud"]
+   "id": "standard",
+   "preselect": ["mail", "chat", "cloud", "dms", "vault"]
   }
  ],
- "choosable": ["mail", "chat", "cloud", "dms", "files"],
+ "grundsystem": ["host", "crowdsec", "proxy", "identity", "pki", "antivirus", "admin", "docs"],
+ "helpers": ["db", "mariadb", "valkey", "turn"],
+ "choosable": ["mail", "chat", "cloud", "dms", "vault", "files"],
  "implies": {"chat": ["db", "turn"]},
  "steps": [
   {"id": "start"},

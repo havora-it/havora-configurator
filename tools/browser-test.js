@@ -4,7 +4,7 @@
 //  1. über HTTP mit den Sicherheitsheadern (index.html mit SRI) und
 //  2. lokal per file:// (offline.html)
 // je: Seite lädt ohne CSP- bzw. SRI-Meldung, ein Durchlauf mit Vorlage
-// havora-base füllt die Pflichtfelder aus, die Prüfung meldet gültig, die
+// Standard füllt die Pflichtfelder aus, die Prüfung meldet gültig, die
 // erzeugte Datei besteht HavoraCheck (Profil prefill), keine Netzanfrage
 // außer den eigenen Dateien. Bildschirmfotos nach build/shots/.
 //

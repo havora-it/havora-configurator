@@ -151,11 +151,22 @@ var HavoraCheck = (function (IP) {
 
   // --- Querprüfungen (havora/check.py) -------------------------------------
 
+  // Stufe (ADR 0045, havora/tiers.py): stage aus dem Bündel; ältere Bündel
+  // nur mit tier base (installiert = aktiv) bzw. optional
+  function stageOf(module) {
+    return module.stage || module.tier;
+  }
+
   function activeModules(config, modules) {
-    var enabled = list(req(req(config, 'modules'), 'optional'));
+    var section = req(config, 'modules');
+    var enabled = list(req(section, 'optional'));
+    var disabled = list(get(section, 'disabled', []));
     var out = {};
     Object.keys(modules).forEach(function (n) {
-      if (modules[n].tier === 'base' || enabled.indexOf(n) >= 0) out[n] = modules[n];
+      var stage = stageOf(modules[n]);
+      var on = stage === 'optional' ? enabled.indexOf(n) >= 0
+        : stage === 'standard' ? disabled.indexOf(n) < 0 : true;
+      if (on) out[n] = modules[n];
     });
     return out;
   }
@@ -184,14 +195,35 @@ var HavoraCheck = (function (IP) {
       var module = modules[name];
       if (!module) {
         findings.push(finding(ERROR, 'modules/optional/' + i, 'Modul ' + name + ' gibt es im Schema-Bündel nicht'));
-      } else if (module.tier === 'base') {
+      } else if (stageOf(module) === 'base') {
         findings.push(finding(ERROR, 'modules/optional/' + i, name + ' ist ein Basismodul und immer aktiv'));
+      } else if (stageOf(module) === 'required') {
+        findings.push(finding(ERROR, 'modules/optional/' + i, name + ' gehört zum Grundsystem und ist immer aktiv'));
+      } else if (stageOf(module) === 'standard') {
+        findings.push(finding(WARNING, 'modules/optional/' + i, name + ' ist ein Standardmodul und mit dem Paket ' +
+          'aktiv; Eintrag überflüssig (abwählen: modules.disabled)'));
+      }
+    });
+    var optional = list(req(req(config, 'modules'), 'optional'));
+    list(get(req(config, 'modules'), 'disabled', [])).forEach(function (name, i) {
+      var module = modules[name];
+      var stage = module && stageOf(module);
+      if (!module) {
+        findings.push(finding(ERROR, 'modules/disabled/' + i, 'Modul ' + name + ' gibt es im Schema-Bündel nicht'));
+      } else if (stage === 'required' || stage === 'base') {
+        findings.push(finding(ERROR, 'modules/disabled/' + i, name + ' gehört zum Grundsystem und lässt sich nicht abwählen'));
+      } else if (stage === 'optional') {
+        findings.push(finding(WARNING, 'modules/disabled/' + i, name + ' ist optional und ohne Eintrag in ' +
+          'modules.optional ohnehin aus; Eintrag überflüssig'));
+      } else if (optional.indexOf(name) >= 0) {
+        findings.push(finding(ERROR, 'modules/disabled/' + i, name + ' steht in modules.optional und modules.disabled'));
       }
     });
     var active = activeModules(config, modules);
     Object.keys(modules).forEach(function (name) {
       var module = modules[name];
-      if (!has(active, name)) {
+      // Abgewähltes Standardmodul: Einstellungen dürfen für ein späteres Einschalten stehen bleiben
+      if (!has(active, name) && stageOf(module) !== 'standard') {
         (module.sections || []).forEach(function (section) {
           if (has(config, section)) {
             findings.push(finding(ERROR, section, 'gehört zum optionalen Modul ' + name +
@@ -801,7 +833,9 @@ var HavoraCheck = (function (IP) {
 
   return {
     run: run, applyDefaults: applyDefaults, resolve: resolve, netbiosFromId: netbiosFromId,
-    parseVersion: parseVersion, ERROR: ERROR, WARNING: WARNING, INFO: INFO, SCHEMA_MAJOR: SCHEMA_MAJOR
+    parseVersion: parseVersion, ERROR: ERROR, WARNING: WARNING, INFO: INFO, SCHEMA_MAJOR: SCHEMA_MAJOR,
+    // für tools/stages-test.js (Stufen ohne passendes Bündel prüfen)
+    internal: {activeModules: activeModules, stepModules: stepModules}
   };
 })(typeof HavoraIP !== 'undefined' ? HavoraIP : require('./ip.js'));
 if (typeof module !== 'undefined') module.exports = HavoraCheck;
