@@ -338,6 +338,11 @@
     return lookup('modules', name) || name;
   }
 
+  function stageLabel(name) {
+    var stage = stageOf(name);
+    return stage === 'required' ? t('stage_required') : stage === 'standard' ? t('stage_standard') : t('stage_optional');
+  }
+
   function renderModules(box) {
     box.appendChild(heading(t('modules_title')));
     var fixed = fixedModules();
@@ -362,7 +367,7 @@
         .filter(Boolean).join(' – ');
       group.appendChild(el('div', {className: 'choice-card'}, [cb, el('label', {'for': id}, [
         el('strong', {text: moduleName(name) + ' (' + (stageOf(name) === 'optional' ? name + ', ' : '') +
-          t('stage_' + stageOf(name)) + ')'}),
+          stageLabel(name) + ')'}),
         el('span', {id: id + '-d', text: text})])]));
     });
     box.appendChild(group);
