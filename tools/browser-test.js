@@ -4,7 +4,7 @@
 //  1. über HTTP mit den Sicherheitsheadern (index.html mit SRI) und
 //  2. lokal per file:// (offline.html)
 // je: Seite lädt ohne CSP- bzw. SRI-Meldung, ein Durchlauf mit Vorlage
-// havora-base füllt die Pflichtfelder aus, die Prüfung meldet gültig, die
+// Standard füllt die Pflichtfelder aus, die Prüfung meldet gültig, die
 // erzeugte Datei besteht HavoraCheck (Profil prefill), keine Netzanfrage
 // außer den eigenen Dateien. Bildschirmfotos nach build/shots/.
 //
@@ -208,8 +208,13 @@ async function main() {
     browser.kill();
     await exited;
     server.close();
-    // Hilfsprozesse von Chromium schreiben nach dem Ende noch ins Profil
-    fs.rmSync(profile, {recursive: true, force: true, maxRetries: 10, retryDelay: 200});
+    // Hilfsprozesse von Chromium schreiben nach dem Ende noch ins Profil;
+    // bleibt trotz Wiederholung etwas liegen, ist das kein Testfehler
+    try {
+      fs.rmSync(profile, {recursive: true, force: true, maxRetries: 10, retryDelay: 200});
+    } catch (e) {
+      console.log(`WARNUNG Profil ${profile} nicht vollständig gelöscht: ${e.code || e.message}`);
+    }
   }
   console.log(`Ergebnis Browser-Test: ${failed ? 'FEHLER' : 'OK'} (Bildschirmfotos: build/shots/)`);
   process.exit(failed ? 1 : 0);

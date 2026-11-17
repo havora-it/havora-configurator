@@ -122,7 +122,9 @@ function pageMeta(bundle, entry) {
   const modules = {};
   for (const [name, m] of Object.entries(bundle.modules)) {
     for (const s of m.sections) owners[s] = name;
-    modules[name] = {package: m.package, version: m.version, tier: m.tier, requires: m.requires, sections: m.sections};
+    // stage: Stufe nach ADR 0045 (havora-core >= 0.138.0); tier bleibt base|optional
+    modules[name] = {package: m.package, version: m.version, tier: m.tier, stage: m.stage, requires: m.requires,
+      sections: m.sections};
   }
   const i18n = {core: bundle.core.i18n || {}, modules: {}};
   for (const [name, m] of Object.entries(bundle.modules)) {

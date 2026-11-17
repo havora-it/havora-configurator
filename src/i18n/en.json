@@ -48,9 +48,13 @@
   "open_failed": "Cannot read {name}: {message}",
   "open_version": "The file was written for version {version}; selected is {bundle}.",
   "modules_title": "Modules",
-  "modules_intro": "Always included: {fixed}. Choose what to add.",
+  "modules_intro": "Always included (base system, cannot be deselected): {fixed}. Standard modules are preselected and can be deselected; optional ones are added on request.",
   "modules_implied": "Brings along: {modules}",
-  "modules_note": "Mail and chat are base modules and are not switches in the file, only their settings; the selection here decides which sections the page offers. Optional modules (e.g. cloud) are listed in the file under modules.optional.",
+  "modules_note": "Deselected standard modules are listed in the file under modules.disabled, enabled optional ones under modules.optional. The settings of a deselected module are dropped.",
+  "modules_note_legacy": "This version does not know tiers yet: standard modules are not switches in the file, only their settings; the selection decides which sections the page offers. Optional modules (e.g. cloud) are listed under modules.optional.",
+  "stage_required": "base system",
+  "stage_standard": "standard",
+  "stage_optional": "optional",
   "more_intro": "Everything else is optional; without input the defaults apply.",
   "finish_title": "Check and download",
   "check_ok": "The file is valid for version {bundle} (fully checked, profile prefill).",
@@ -82,13 +86,13 @@
   "js_error": "Internal page error: {message}"
  },
  "templates": {
-  "havora-minimal": {
-   "label": "havora-minimal",
-   "description": "Basic setup: directory (Samba AD) with single sign-on, password safe, reverse proxy, own certificate authority, virus scanner and CrowdSec."
+  "grundsystem": {
+   "label": "Base system",
+   "description": "Only the base system: directory (Samba AD) with single sign-on, reverse proxy, own certificate authority, virus scanner, CrowdSec, administration and help. All standard modules deselected."
   },
-  "havora-base": {
-   "label": "havora-base",
-   "description": "Standard: basic setup plus mail and groupware, chat with calls and file storage with office in the browser."
+  "standard": {
+   "label": "Standard",
+   "description": "Base system plus standard modules: mail and groupware with mail archive, chat with calls, file storage with office in the browser, document archive and password safe."
   }
  },
  "steps": {
@@ -103,7 +107,7 @@
   "finish": "Check and download"
  },
  "modules": {
-  "host": "Base system",
+  "host": "Server and firewall",
   "identity": "Directory and sign-on",
   "proxy": "Reverse proxy",
   "pki": "Own certificate authority",
@@ -118,7 +122,11 @@
   "db": "PostgreSQL database",
   "valkey": "Valkey (cache)",
   "mariadb": "MariaDB database",
-  "turn": "TURN for calls"
+  "turn": "TURN for calls",
+  "admin": "Administration",
+  "docs": "Help",
+  "archive": "Mail archive",
+  "meet": "Video conferences"
  },
  "sections": {
   "customer": "Customer",

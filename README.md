@@ -4,7 +4,7 @@ Statische Webseite, die mit einem Formular die Antwortdatei **`havora.yaml`** f�
 
 - **Speichert nichts:** kein Server-Code, kein `localStorage`, keine Cookies, keine Analytics, keine Schriften oder Bibliotheken von außen, keine Verbindung (`connect-src 'none'`). Ergebnis ist ein Download; eine vorhandene Datei lässt sich lokal öffnen.
 - **Keine Secrets:** Die Datei enthält höchstens Verweise `secret:<name>`; die Werte fragt die Einrichtung auf dem Server.
-- **Ablauf:** Zielversion (Schema-Bündel) und Vorlage (havora-minimal, havora-base) → Module → Kunde → Domain und Zertifikate → Server und Speicher (Platten optional als Vorgabe) → Zugang und Nutzer → Dienste → Weitere Einstellungen → Prüfen, Vorschau, Download mit kurzer Anleitung.
+- **Ablauf:** Zielversion (Schema-Bündel) und Vorlage (Grundsystem, Standard; Stufen nach ADR 0045) → Module (Standardmodule abwählbar, abgewählte unter `modules.disabled`) → Kunde → Domain und Zertifikate → Server und Speicher (Platten optional als Vorgabe) → Zugang und Nutzer → Dienste → Weitere Einstellungen → Prüfen, Vorschau, Download mit kurzer Anleitung.
 - **Sprachen:** Deutsch zuerst, Englisch für die Oberfläche; weitere Sprachen als `src/i18n/<sprache>.json` (fehlende Texte fallen auf Deutsch zurück; Feldtexte aus dem Schema über `i18n` der Bündel).
 - Der Configurator ist **kein Modul** eines Havora-Servers (keine Abhängigkeit von havora-core, kein deb).
 
@@ -30,7 +30,7 @@ Statische Webseite, die mit einem Formular die Antwortdatei **`havora.yaml`** f�
 - **Prüfer vorkompiliert:** `tools/build.js` übersetzt das Schema jedes Bündels (Profile `prefill` und `full`) mit **Ajv standalone** in JavaScript. Die Seite erzeugt nie Code zur Laufzeit; die CSP braucht kein `unsafe-eval`.
 - **Klassische Skripte**, keine ES-Module, Bündel als `.js` statt `fetch`: Die Seite läuft auch lokal geöffnet (`file://`). Die npm-Pakete bündelt ein kleiner eigener CommonJS-Bündler (`tools/cjs.js`).
 - **Bündel:** alle Minor-Stände der aktuellen und der vorigen Hauptversion aus dem Release-Asset (`bundles.json`: `majors`); Vorschau-Bündel (aus havora-testing) sind auf der Seite als „Vorschau“ gekennzeichnet. Die Seite lädt das gewählte Bündel erst bei Bedarf (Skript mit SRI).
-- **Querprüfungen:** in `check.js` nachgebaut. Damit beide Implementierungen gleich bleiben, laufen in der CI **alle Testvektoren** von havora-schema gegen den JavaScript-Prüfer in genau den gebauten Dateien (`tools/vectors.js`, gleicher Vergleich wie `tools/schema_ci.py vectors` in freehold-schema: gültig/ungültig, gemeldete Fehlerpfade, bei `allow_missing` die fehlenden Felder). Die Abschnittsregeln (`if`/`then` für optionale Module) nimmt der Bau aus dem Schema, weil die Querprüfung sie wie havora-core mit eigener Meldung am Abschnitt meldet.
+- **Querprüfungen:** in `check.js` nachgebaut. Damit beide Implementierungen gleich bleiben, laufen in der CI **alle Testvektoren** von havora-schema gegen den JavaScript-Prüfer in genau den gebauten Dateien (`tools/vectors.js`, gleicher Vergleich wie `tools/schema_ci.py vectors` in freehold-schema: gültig/ungültig, gemeldete Fehlerpfade, bei `allow_missing` die fehlenden Felder). Die Abschnittsregeln (`if`/`then` für optionale Module) nimmt der Bau aus dem Schema, weil die Querprüfung sie wie havora-core mit eigener Meldung am Abschnitt meldet. Die Modul-Stufen (ADR 0045: `stage` im Bündel, `modules.disabled`) prüft `tools/stages-test.js` mit erfundenen Modulen, solange die vendorten Bündel sie noch nicht kennen; ältere Bündel (nur `tier: base|optional`) behandelt die Seite wie bisher.
 
 ### Warum Node aus Debian und vendored Pakete
 
@@ -48,7 +48,7 @@ node tools/serve.js dist 8080         # nur zum Ausprobieren: http://127.0.0.1:8
 node --experimental-websocket tools/browser-test.js dist chromium   # Durchlauf in Chromium headless
 ```
 
-Der Browser-Test füllt mit Vorlage havora-base alle Pflichtfelder aus, prüft, dass die Seite die Datei für gültig hält, prüft die erzeugte Datei unabhängig vom Formular noch einmal, schaltet auf Englisch und schlägt fehl bei CSP- bzw. SRI-Meldungen, Skriptfehlern oder einer Anfrage an fremde Adressen – einmal über HTTP mit den Headern (`index.html`, SRI) und einmal per `file://` (`offline.html`). Bildschirmfotos landen in `build/shots/` (CI: Artefakt `configurator`).
+Der Browser-Test füllt mit Vorlage Standard alle Pflichtfelder aus, prüft, dass die Seite die Datei für gültig hält, prüft die erzeugte Datei unabhängig vom Formular noch einmal, schaltet auf Englisch und schlägt fehl bei CSP- bzw. SRI-Meldungen, Skriptfehlern oder einer Anfrage an fremde Adressen – einmal über HTTP mit den Headern (`index.html`, SRI) und einmal per `file://` (`offline.html`). Bildschirmfotos landen in `build/shots/` (CI: Artefakt `configurator`).
 
 Neues Schema-Bündel: `tools/schema-update.sh <version>` (lädt das Release-Asset von freehold-schema, prüft die veröffentlichte Prüfsumme, passt `bundles.json` an), dann Tests und `VERSION` erhöhen.
 

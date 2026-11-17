@@ -49,9 +49,13 @@
   "open_failed": "Datei {name} lässt sich nicht lesen: {message}",
   "open_version": "Die Datei ist für Stand {version} geschrieben; gewählt ist {bundle}.",
   "modules_title": "Module",
-  "modules_intro": "Immer dabei: {fixed}. Wählen Sie, was dazukommt.",
+  "modules_intro": "Immer dabei (Grundsystem, nicht abwählbar): {fixed}. Standardmodule sind vorausgewählt und lassen sich abwählen; optionale kommen auf Wunsch dazu.",
   "modules_implied": "Bringt mit: {modules}",
-  "modules_note": "Mail und Chat sind Basismodule und stehen nicht als Schalter in der Datei, nur ihre Einstellungen; die Auswahl hier legt fest, welche Abschnitte die Seite anbietet. Optionale Module (z. B. cloud) stehen in der Datei unter modules.optional.",
+  "modules_note": "Abgewählte Standardmodule stehen in der Datei unter modules.disabled, eingeschaltete optionale unter modules.optional. Die Einstellungen eines abgewählten Moduls entfallen.",
+  "modules_note_legacy": "Dieser Stand kennt noch keine Stufen: Standardmodule stehen nicht als Schalter in der Datei, nur ihre Einstellungen; die Auswahl legt fest, welche Abschnitte die Seite anbietet. Optionale Module (z. B. cloud) stehen unter modules.optional.",
+  "stage_required": "Grundsystem",
+  "stage_standard": "Standard",
+  "stage_optional": "optional",
   "more_intro": "Alles Weitere ist optional; ohne Angabe gelten die Standardwerte.",
   "finish_title": "Prüfen und herunterladen",
   "check_ok": "Die Datei ist gültig für Stand {bundle} (vollständig geprüft, Profil prefill).",
@@ -83,13 +87,13 @@
   "js_error": "Interner Fehler der Seite: {message}"
  },
  "templates": {
-  "havora-minimal": {
-   "label": "havora-minimal",
-   "description": "Grundausstattung: Verzeichnis (Samba AD) mit Anmeldung (SSO), Passwortsafe, Reverse Proxy, eigene Zertifizierungsstelle, Virenscanner und CrowdSec."
+  "grundsystem": {
+   "label": "Grundsystem",
+   "description": "Nur das Grundsystem: Verzeichnis (Samba AD) mit Anmeldung (SSO), Reverse Proxy, eigene Zertifizierungsstelle, Virenscanner, CrowdSec, Verwaltung und Hilfe. Alle Standardmodule abgewählt."
   },
-  "havora-base": {
-   "label": "havora-base",
-   "description": "Standard: Grundausstattung plus Mail und Groupware, Chat mit Anrufen und Dateiablage mit Office im Browser."
+  "standard": {
+   "label": "Standard",
+   "description": "Grundsystem plus Standardmodule: Mail und Groupware mit Mailarchiv, Chat mit Anrufen, Dateiablage mit Office im Browser, Dokumentenarchiv und Passwortsafe."
   }
  },
  "steps": {
@@ -104,7 +108,7 @@
   "finish": "Prüfen und herunterladen"
  },
  "modules": {
-  "host": "Grundsystem",
+  "host": "Server und Firewall",
   "identity": "Verzeichnis und Anmeldung",
   "proxy": "Reverse Proxy",
   "pki": "Eigene Zertifizierungsstelle",
@@ -119,7 +123,11 @@
   "db": "Datenbank PostgreSQL",
   "valkey": "Valkey (Cache)",
   "mariadb": "Datenbank MariaDB",
-  "turn": "TURN für Anrufe"
+  "turn": "TURN für Anrufe",
+  "admin": "Verwaltung",
+  "docs": "Hilfe",
+  "archive": "Mailarchiv",
+  "meet": "Videokonferenzen"
  },
  "sections": {
   "customer": "Kunde",

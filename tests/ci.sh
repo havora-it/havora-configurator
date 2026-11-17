@@ -23,6 +23,7 @@ rm -rf build dist
 shellcheck tests/*.sh tools/*.sh
 node tools/build.js
 node tools/lint.js
+node tools/stages-test.js
 node tools/vectors.js | tee build/vectors.txt | grep -v '^OK' || true
 grep -q '^Ergebnis gesamt: \([0-9]*\) von \1 wie erwartet' build/vectors.txt
 node --experimental-websocket tools/browser-test.js dist chromium
