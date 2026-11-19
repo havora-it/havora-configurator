@@ -5,7 +5,8 @@
 // (vendor.js, ip.js, check.js, Bündel) in einen eigenen Kontext und
 // vergleicht wie tools/schema_ci.py in freehold-schema (`havora answers
 // check`): Ergebnis gültig/ungültig, gemeldete Fehlerpfade (mindestens die
-// erwarteten), bei allow_missing die als fehlend gemeldeten Pfade.
+// erwarteten), bei allow_missing die als fehlend gemeldeten Pfade. Vektoren
+// mit bundle_min gelten erst ab diesem Bündel (ältere: übersprungen).
 //
 //   node tools/vectors.js [--dist dist] [--vectors <havora-schema>/vectors]
 const fs = require('fs');
@@ -17,6 +18,13 @@ const ROOT = path.resolve(__dirname, '..');
 function arg(name, fallback) {
   const i = process.argv.indexOf(name);
   return i >= 0 ? process.argv[i + 1] : fallback;
+}
+
+// "1.2" bzw. "1.2.0" → vergleichbare Zahl (MAJOR, MINOR), wie bundle_minor in schema_ci.py
+function minor(text) {
+  const m = /^(\d+)\.(\d+)(?:\.\d+)?$/.exec(text || '');
+  if (!m) throw new Error(`Bündelversion ${text}: erwartet MAJOR.MINOR[.PATCH]`);
+  return parseInt(m[1], 10) * 10000 + parseInt(m[2], 10);
 }
 
 function loadPage(dist) {
@@ -46,6 +54,12 @@ function main() {
       total++;
       const problems = [];
       let text = '';
+      if (vec.bundle_min && minor(bundle.bundle) < minor(vec.bundle_min)) {
+        // Vektor für neuere Felder (z. B. modules.disabled ab Bündel 1.2)
+        passed++;
+        console.log(`OK     ${label} ${vec.id}: übersprungen: erst ab Bündel ${vec.bundle_min}`);
+        continue;
+      }
       if (vec.secrets) {
         problems.push('secrets.yaml in Vektoren noch nicht nachgebaut (Configurator fragt keine Secrets ab)');
       } else {

@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 'use strict';
 // Querprüfung der Modul-Stufen (ADR 0045) in check.js gegen die Regeln von
-// havora/check.py (_modules, active_modules) in havora-core 0.138.0. Die
-// vendorten Bündel kennen noch keine Stufen (stage); deshalb hier mit
-// erfundenen Modulen statt über Testvektoren.
+// havora/check.py (_modules, active_modules) in havora-core 0.138.0 mit
+// erfundenen Modulen: Grenzfälle und ältere Bündel ohne Stufen (stage). Die
+// Testvektoren ab Bündel 1.2 (havora-schema 0.1.3) prüfen die Stufen
+// zusätzlich (tools/vectors.js).
 //   node tools/stages-test.js
 const assert = require('assert');
 const path = require('path');

@@ -12,6 +12,6 @@ Eigener Code: AGPL-3.0-or-later (`LICENSE`). Die Seite enthält außerdem diese 
 | json-schema-traverse | 1.0.0 | MIT | https://registry.npmjs.org/json-schema-traverse/-/json-schema-traverse-1.0.0.tgz | Abhängigkeit von ajv (nur Bau) |
 | require-from-string | 2.0.2 | MIT | https://registry.npmjs.org/require-from-string/-/require-from-string-2.0.2.tgz | Abhängigkeit von ajv (nur Bau) |
 | Schrift Sora | variabel | SIL OFL 1.1 | freehold-brand `design/fonts/` (github.com/sora-xor/sora-font) | Schrift der Seite |
-| Schema-Bündel | havora-schema 0.1.2 | AGPL-3.0-or-later | Release-Asset von freehold-schema (`vendor/schema/`) | Felder, Regeln, Testvektoren |
+| Schema-Bündel | havora-schema 0.1.3 | AGPL-3.0-or-later | Release-Asset von freehold-schema (`vendor/schema/`) | Felder, Regeln, Testvektoren |
 
 Logo („Leuchtfeuer“, `src/img/`) und der Name „Havora“ stammen aus freehold-brand und sind Marken von Spille IT Solutions; sie sind nicht von der Softwarelizenz umfasst. Forks ersetzen Logo und Namen.
