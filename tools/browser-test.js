@@ -143,11 +143,20 @@ async function run(cdp, sessionId, url, label) {
     var p = HavoraAnswers.parse(${JSON.stringify(result.yaml)});
     var b = HavoraBundles.all()[0];
     var r = HavoraCheck.run(p.data, b, {profile: 'prefill'});
-    return {ok: r.ok, findings: r.findings, cloud: !!p.data.cloud || (p.data.modules || {}).optional};
+    return {ok: r.ok, findings: r.findings, cloud: !!p.data.cloud || (p.data.modules || {}).optional,
+      staged: Object.keys(b.modules || {}).some(function (n) { return !!b.modules[n].stage; })};
   })()`);
   if (!again.ok) throw new Error(`${label}: erzeugte Datei ungültig: ${JSON.stringify(again.findings)}`);
-  for (const needle of ['schema_version: "1.', 'device_count: 2', 'layout: mirror', 'optional:', '- cloud']) {
+  // Bündel mit Stufen (ADR 0045): cloud ist Standard und ohne Abwahl aktiv,
+  // die Datei braucht dann weder modules.optional noch modules.disabled.
+  // Ältere Bündel: cloud ist optional und steht in modules.optional.
+  const needles = ['schema_version: "1.', 'device_count: 2', 'layout: mirror'];
+  if (!again.staged) needles.push('optional:', '- cloud');
+  for (const needle of needles) {
     if (!result.yaml.includes(needle)) throw new Error(`${label}: "${needle}" fehlt in der Datei:\n${result.yaml}`);
+  }
+  if (again.staged && result.yaml.includes('disabled:')) {
+    throw new Error(`${label}: nichts abgewählt, trotzdem modules.disabled in der Datei:\n${result.yaml}`);
   }
   // Englisch umschalten (Texte nachrüstbar)
   await ev(`(function () { var s = document.getElementById('lang'); s.value = 'en';
